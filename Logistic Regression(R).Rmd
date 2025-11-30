@@ -1,0 +1,91 @@
+```{r}
+spine <- read.csv("./data/Dataset_spine.csv")
+head(spine)
+```
+
+```{r}
+spine$Class_att <- as.factor(spine$Class_att)
+y <- ifelse(spine$Class_att == levels(spine$Class_att)[2], 1, 0)
+y <- as.matrix(y)
+
+```
+
+```{r}
+numeric_cols <- sapply(spine, is.numeric)
+numeric_cols["Class_att"] <- FALSE
+
+X <- spine[, numeric_cols]
+```
+
+```{r}
+X <- scale(X)
+```
+
+```{r}
+X <- as.matrix(cbind(Intercept = 1, X))
+```
+
+```{r}
+theta <- matrix(0, nrow = ncol(X), ncol = 1)
+
+```
+
+```{r}
+sigmoid <- function(z){
+  1 / (1 + exp(-z))
+}
+```
+
+```{r}
+alpha <- 0.01       
+iterations <- 2000  
+m <- nrow(X)
+
+cost_history <- numeric(iterations)
+```
+
+```{r}
+for(i in 1:iterations){
+  
+  z <- X %*% theta
+  h <- sigmoid(z)
+  
+  # Cost
+  cost <- -(1/m) * sum(y * log(h + 1e-9) + (1-y) * log(1-h + 1e-9))
+  cost_history[i] <- cost
+  
+  # Gradient
+  grad <- (1/m) * (t(X) %*% (h - y))
+  
+  # Update parameters
+  theta <- theta - alpha * grad
+}
+```
+
+```{r}
+prob <- sigmoid(X %*% theta)
+pred_class <- ifelse(prob >= 0.5, 1, 0)
+
+```
+
+```{r}
+accuracy <- mean(pred_class == y)
+
+```
+
+```{r}
+print("Final learned parameters:")
+print(theta)
+
+print("Accuracy:")
+print(accuracy)
+
+print("Confusion matrix:")
+print(table(Predicted = pred_class, Actual = y))
+```
+```{r}
+
+```
+
+
+

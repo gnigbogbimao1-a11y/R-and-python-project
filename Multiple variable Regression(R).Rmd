@@ -1,0 +1,98 @@
+```{r}
+df <- read.csv("data/diamonds.csv")
+head(df)
+
+df$cut     <- as.numeric(as.factor(df$cut))
+df$color   <- as.numeric(as.factor(df$color))
+df$clarity <- as.numeric(as.factor(df$clarity))
+
+Y <- df$price
+X <- df[, c("carat", "cut", "color", "clarity", "depth", "table", "x", "y", "z")]
+
+```
+
+```{r}
+set.seed(123)
+
+sample_index <- sample(1:nrow(df), 0.8 * nrow(df))
+
+X_train <- X[sample_index, ]
+Y_train <- Y[sample_index]
+
+X_test  <- X[-sample_index, ]
+Y_test  <- Y[-sample_index]
+
+```
+
+```{r}
+model <- lm(Y_train ~ ., data = X_train)
+summary(model)
+
+```
+
+
+```{r}
+predictions <- predict(model, newdata = X_test)
+head(predictions)
+```
+
+```{r}
+plot(Y_test, predictions,
+     xlab = "Actual Prices",
+     ylab = "Predicted Prices",
+     main = "Actual vs Predicted Diamond Prices",
+     pch = 19)
+
+abline(a = 0, b = 1, col = "red", lwd = 2)
+
+```
+
+```{r}
+predictions <- predict(model, newdata = X_test)
+head(predictions)
+
+```
+
+
+
+```{r}
+residuals <- Y_test - predictions
+
+plot(predictions, residuals,
+     xlab = "Predicted Prices",
+     ylab = "Residuals",
+     main = "Residual Plot",
+     pch = 19)
+abline(h = 0, col = "blue", lwd = 2)
+
+```
+
+```{r}
+MAE  <- mean(abs(predictions - Y_test))
+MSE  <- mean((predictions - Y_test)^2)
+RMSE <- sqrt(MSE)
+
+# R² manually for test set
+SST <- sum((Y_test - mean(Y_test))^2)
+SSE <- sum((Y_test - predictions)^2)
+R2_test <- 1 - (SSE/SST)
+
+MAE; MSE; RMSE; R2_test
+
+```
+
+```{r}
+predictions
+
+```
+
+```{r}
+results <- data.frame(
+  Actual = Y_test,
+  Predicted = predictions
+)
+
+head(results, 20)
+
+```
+
